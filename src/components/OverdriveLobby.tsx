@@ -126,7 +126,7 @@ const cut = (n = 12) =>
 /* Shared surfaces so every HUD piece looks like one system */
 const GLASS = "bg-[#0c0c0f]/65 border border-white/10 backdrop-blur-md";
 const ICON_BTN =
-  "grid size-11 place-items-center border border-white/10 bg-[#0c0c0f]/70 text-white transition-colors hover:border-white/30 hover:bg-white/10";
+  "grid size-11 shrink-0 place-items-center border border-white/10 bg-[#0c0c0f]/70 text-white transition-colors hover:border-white/30 hover:bg-white/10";
 
 /* ───────────────────────── 3D stage ───────────────────────── */
 
@@ -204,7 +204,9 @@ function CarStage({ url, hex }: { url: string; hex: string }) {
 
       <Suspense fallback={<StageLoader />}>
         <Car url={url} tint={hex} />
-        <Environment preset="warehouse" environmentIntensity={0.6} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Environment preset="city" environmentIntensity={0.6} />
       </Suspense>
 
       <Garage />
@@ -345,16 +347,37 @@ export default function OverdriveLobby({
       </svg>
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_75%_at_50%_45%,transparent_55%,rgba(0,0,0,.8)_100%)]" />
 
+      {/* car switcher: pinned either side of the screen centre, where the car sits */}
+      <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex -translate-y-1/2 justify-center">
+        <div className="flex w-[min(56vw,760px)] justify-between">
+          <button onClick={prevCar} aria-label="Previous car" className={`pointer-events-auto ${ICON_BTN} bg-[#0c0c0f]/50`}>
+            <ChevronLeft size={18} />
+          </button>
+          <button onClick={nextCar} aria-label="Next car" className={`pointer-events-auto ${ICON_BTN} bg-[#0c0c0f]/50`}>
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </div>
+      <div
+        className="absolute inset-x-0 bottom-[150px] z-20 flex justify-center gap-2"
+        aria-label={`Car ${carIdx + 1} of ${CARS.length}`}
+      >
+        {CARS.map((c, i) => (
+          <span key={c.id} className={`h-1 transition-all ${i === carIdx ? "w-7 bg-[#FFC21A]" : "w-2.5 bg-white/25"}`} />
+        ))}
+      </div>
+
       {/*
-        HUD grid — fixed zones, nothing can overlap.
-        top:    profile | tabs | wallet + icons
-        middle: car info | car arrows + dots | crew rail
-        bottom: modes    | party             | race
-        The grid ignores the pointer so the car stays draggable; each zone opts back in.
+        HUD: three independent rows, so a wide piece in one row can never squeeze another.
+        top:    profile | tabs (centred) | wallet + icons
+        middle: car info | (car)         | crew rail
+        bottom: modes    | party         | race
+        Rows ignore the pointer so the car stays draggable; each piece opts back in.
       */}
-      <div className="pointer-events-none absolute inset-0 z-20 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] gap-x-6 px-9 pb-8 pt-6">
+      <div className="pointer-events-none absolute inset-0 z-20 flex flex-col gap-6 px-9 pb-8 pt-6">
+        <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6">
         {/* ── TOP LEFT: profile ── */}
-        <div className="pointer-events-auto flex items-center gap-3 self-center">
+        <div className="pointer-events-auto flex items-center gap-3">
           <div className="relative">
             <div className="grid size-11 place-items-center overflow-hidden border border-white/15 bg-[#17181d] text-lg font-extrabold">
               {avatarSrc ? <img src={avatarSrc} alt="" className="size-full object-cover" /> : username.slice(0, 1).toUpperCase()}
@@ -375,7 +398,7 @@ export default function OverdriveLobby({
         </div>
 
         {/* ── TOP CENTER: tabs ── */}
-        <nav aria-label="Lobby sections" className="pointer-events-auto flex gap-1.5 self-center">
+        <nav aria-label="Lobby sections" className="pointer-events-auto flex justify-center gap-1">
           {TABS.map(({ key, icon: Icon }) => {
             const on = activeTab === key;
             return (
@@ -383,7 +406,7 @@ export default function OverdriveLobby({
                 key={key}
                 onClick={() => onSelectTab?.(key)}
                 aria-current={on ? "page" : undefined}
-                className={`flex h-11 items-center gap-2 border-b-2 px-4 text-xs font-bold tracking-[0.2em] transition-colors ${
+                className={`flex h-11 shrink-0 items-center gap-2 border-b-2 px-3.5 text-xs font-bold tracking-[0.2em] transition-colors ${
                   on ? "border-[#FFC21A] bg-white/[0.06] text-white" : "border-transparent text-zinc-500 hover:text-white"
                 }`}
               >
@@ -395,7 +418,7 @@ export default function OverdriveLobby({
         </nav>
 
         {/* ── TOP RIGHT: wallet + icons ── */}
-        <div className="pointer-events-auto flex items-center justify-end gap-2 self-center">
+        <div className="pointer-events-auto flex shrink-0 items-center justify-end gap-2">
           <div className={`flex h-11 items-center gap-4 pl-4 pr-1.5 ${GLASS}`}>
             <span className="flex items-center gap-1.5 text-sm font-bold tabular-nums">
               <Coins size={16} className="text-[#FFC21A]" aria-label="Cash" />
@@ -437,15 +460,18 @@ export default function OverdriveLobby({
             <button
               onClick={onSignOut}
               aria-label="Sign out"
-              className="grid size-11 place-items-center border border-[#FF4D5B]/40 bg-[#0c0c0f]/70 text-[#FF6B76] transition-colors hover:border-[#FF2D3D] hover:bg-[#FF2D3D] hover:text-white"
+              className="grid size-11 shrink-0 place-items-center border border-[#FF4D5B]/40 bg-[#0c0c0f]/70 text-[#FF6B76] transition-colors hover:border-[#FF2D3D] hover:bg-[#FF2D3D] hover:text-white"
             >
               <LogOut size={17} />
             </button>
           )}
         </div>
 
+        </header>
+
+        <div className="flex min-h-0 flex-1 items-start justify-between gap-6">
         {/* ── MIDDLE LEFT: car info ── */}
-        <section aria-label="Selected car" className="pointer-events-auto mt-12 flex w-72 flex-col gap-3.5 self-start">
+        <section aria-label="Selected car" className="pointer-events-auto mt-6 flex w-72 shrink-0 flex-col gap-3.5">
           <span className="flex items-center gap-2 text-[11px] font-bold tracking-[0.3em] text-[#FFC21A]">
             <Shield size={14} />
             {car.tier} · {car.maxKmh} KM/H
@@ -469,28 +495,8 @@ export default function OverdriveLobby({
           </div>
         </section>
 
-        {/* ── MIDDLE CENTER: car switcher (the car itself is the 3D stage behind) ── */}
-        <div className="flex w-[min(52vw,720px)] flex-col justify-between py-4">
-          <div className="flex flex-1 items-center justify-between">
-            <button onClick={prevCar} aria-label="Previous car" className={`pointer-events-auto ${ICON_BTN} bg-[#0c0c0f]/50`}>
-              <ChevronLeft size={18} />
-            </button>
-            <button onClick={nextCar} aria-label="Next car" className={`pointer-events-auto ${ICON_BTN} bg-[#0c0c0f]/50`}>
-              <ChevronRight size={18} />
-            </button>
-          </div>
-          <div className="flex justify-center gap-2" aria-label={`Car ${carIdx + 1} of ${CARS.length}`}>
-            {CARS.map((c, i) => (
-              <span
-                key={c.id}
-                className={`h-1 transition-all ${i === carIdx ? "w-7 bg-[#FFC21A]" : "w-2.5 bg-white/25"}`}
-              />
-            ))}
-          </div>
-        </div>
-
         {/* ── MIDDLE RIGHT: crew rail ── */}
-        <div className="pointer-events-auto relative mt-12 flex justify-end self-start">
+        <div className="pointer-events-auto relative mt-6 flex shrink-0 justify-end">
           <AnimatePresence>
             {crewOpen && (
               <motion.aside
@@ -553,8 +559,11 @@ export default function OverdriveLobby({
           </div>
         </div>
 
+        </div>
+
+        <div className="flex items-end gap-6">
         {/* ── BOTTOM LEFT: modes ── */}
-        <div className="pointer-events-auto flex gap-3 self-end" role="radiogroup" aria-label="Game mode">
+        <div className="pointer-events-auto flex shrink-0 gap-3" role="radiogroup" aria-label="Game mode">
           {MODES.map((m) => {
             const on = selectedModeId === m.id;
             const Icon = m.icon;
@@ -565,7 +574,7 @@ export default function OverdriveLobby({
                 role="radio"
                 aria-checked={on}
                 onClick={() => onSelectMode?.(m.id)}
-                className={`flex h-[88px] w-[290px] items-center gap-4 border pl-5 pr-4 text-left backdrop-blur-md transition-colors ${
+                className={`flex h-[88px] w-[272px] items-center gap-4 border pl-5 pr-4 text-left backdrop-blur-md transition-colors ${
                   on ? "bg-[#1c1c22]/90" : "border-white/10 bg-[#0c0c0f]/60 hover:border-white/35"
                 }`}
                 style={on ? { borderColor: m.color, boxShadow: `inset 3px 0 0 ${m.color}` } : undefined}
@@ -586,7 +595,7 @@ export default function OverdriveLobby({
         </div>
 
         {/* ── BOTTOM CENTER: party ── */}
-        <div className="pointer-events-auto flex h-[88px] items-center justify-center gap-3.5 self-end">
+        <div className="pointer-events-auto flex h-[88px] min-w-0 flex-1 items-center justify-center gap-3.5">
           <div className="relative" title={`${username} · Host · Ready`}>
             <Crown size={16} className="absolute -top-3 left-1/2 -translate-x-1/2 fill-[#FFC21A] text-[#FFC21A]" aria-label="Host" />
             <div className="rounded-full border-2 border-[#FFC21A]">
@@ -609,7 +618,7 @@ export default function OverdriveLobby({
         </div>
 
         {/* ── BOTTOM RIGHT: race ── */}
-        <div className="pointer-events-auto flex justify-end self-end">
+        <div className="pointer-events-auto flex shrink-0 justify-end">
           <button
             onClick={onRace}
             disabled={!canRace}
@@ -625,6 +634,7 @@ export default function OverdriveLobby({
               {canRace ? "ENTER" : "PICK MODE"}
             </span>
           </button>
+        </div>
         </div>
       </div>
 
