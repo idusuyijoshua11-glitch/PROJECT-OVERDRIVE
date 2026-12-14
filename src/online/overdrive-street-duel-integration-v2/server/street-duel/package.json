@@ -1,0 +1,25 @@
+{
+  "name": "overdrive-street-duel-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Project Overdrive - Street Duel race server (Socket.io + Supabase)",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "sync-shared": "rm -rf src/shared && cp -r ../../src/online/street-duel/shared src/shared",
+    "test": "tsx test/duel.test.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "dotenv": "^16.4.5",
+    "socket.io": "^4.7.5",
+    "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "socket.io-client": "^4.7.5",
+    "typescript": "^5.6.0"
+  }
+}

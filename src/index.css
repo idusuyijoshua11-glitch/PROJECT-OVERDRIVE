@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Overdrive Custom Tactical Scrollbar */
+.od-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #fbbf24 rgba(255, 255, 255, 0.06);
+}
+
+.od-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 6px;
+}
+
+.od-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 999px;
+}
+
+.od-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #fbbf24, #ff2d3d);
+  border-radius: 999px;
+}
+
+.od-scroll::-webkit-scrollbar-thumb:hover {
+  background: #fbbf24;
+}

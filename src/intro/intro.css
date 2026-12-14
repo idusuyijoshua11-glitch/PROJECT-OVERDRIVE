@@ -1,0 +1,77 @@
+.gi{--p:0;position:fixed;inset:0;z-index:9999;background:#000;overflow:hidden;color:#fff;font-family:"Chakra Petch",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.gi>*{position:absolute}
+
+/* scene 1: RedMagic, static */
+.gi-rm{left:50%;top:50%;height:min(70vh,80vw);aspect-ratio:1;object-fit:contain;transform:translate(-50%,-50%);opacity:0}
+.gi[data-phase="logo"] .gi-rm{opacity:1}
+
+/* scene 2: blurred video background */
+.gi-video{inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0;transform:scale(1.15);filter:blur(34px) brightness(.4) saturate(1.3)}
+.gi[data-phase="video"] .gi-video{opacity:1;animation:gi-focus 2.4s ease-out forwards}
+/* change the 16px below to make the video more or less blurry */
+@keyframes gi-focus{from{filter:blur(34px) brightness(.35) saturate(1.3)}to{filter:blur(16px) brightness(.62) saturate(1.3)}}
+
+.gi-tint{inset:0;opacity:0;background:radial-gradient(60% 45% at 50% 44%,rgba(230,0,18,.3),transparent 70%),linear-gradient(to bottom,rgba(0,0,0,.35),transparent 30%,transparent 60%,rgba(0,0,0,.6))}
+.gi[data-phase="video"] .gi-tint{animation:gi-breathe 3s ease-in-out infinite}
+
+.gi-streaks{inset:0;overflow:hidden;pointer-events:none}
+.gi-streaks i{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,80,60,.9),#fff);opacity:0;transform:translateX(-30vw)}
+.gi[data-phase="video"] .gi-streaks i{animation:gi-streak linear infinite}
+
+.gi-vig{inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.8)),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+.gi[data-phase="video"] .gi-vig{opacity:1}
+
+.gi-letter{left:0;right:0;height:7vh;background:#000;transform:scaleY(0)}
+.gi-letter-top{top:0;transform-origin:top}
+.gi-letter-bot{bottom:0;transform-origin:bottom}
+.gi[data-phase="video"] .gi-letter{animation:gi-bars .8s cubic-bezier(.2,.8,.2,1) forwards}
+
+/* Overdrive logo */
+.gi-title{left:50%;top:44%;width:min(80vw,1000px);transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.gi[data-phase="video"] .gi-title{animation:gi-slam 1s cubic-bezier(.1,.85,.2,1) .8s forwards}
+.gi-od{display:block;width:100%;max-height:52vh;object-fit:contain;animation:gi-glow 2.6s ease-in-out 1.8s infinite}
+
+.gi-flash{inset:0;background:#fff;opacity:0;pointer-events:none}
+.gi[data-phase="video"] .gi-flash{animation:gi-flash .45s ease-out .8s}
+.gi[data-ready="true"] .gi-flash{animation:gi-flash2 .6s ease-out}
+
+/* progress HUD */
+.gi-hud{left:0;right:0;bottom:0;padding:0 clamp(20px,6vw,80px) calc(clamp(20px,5vh,48px) + env(safe-area-inset-bottom,0px));opacity:0;transition:opacity .5s}
+.gi-hud::before{content:"";position:absolute;left:0;right:0;bottom:0;height:260%;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);z-index:-1;pointer-events:none}
+.gi[data-phase="video"] .gi-hud{opacity:1}
+.gi-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.gi-status{font-weight:500;font-size:clamp(11px,1.8vmin,15px);letter-spacing:.28em;text-transform:uppercase;color:#e4e4e8}
+.gi-pct{font-weight:700;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:2px}
+.gi-pct b{font-size:clamp(34px,7vmin,64px);font-weight:700;letter-spacing:.02em}
+.gi-pct small{font-size:clamp(14px,2.4vmin,22px);color:#ff3b3b}
+
+.gi-bar{position:relative;height:clamp(10px,1.8vmin,16px);transform:skewX(-20deg);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);padding:2px;box-sizing:content-box}
+.gi-bar>*{position:absolute;top:2px;bottom:2px;left:2px}
+.gi-seg{-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px);mask-image:repeating-linear-gradient(90deg,#000 0 9px,transparent 9px 12px)}
+.gi-track{right:2px;background:rgba(230,0,18,.22)}
+.gi-fillwrap{width:calc((100% - 4px)*var(--p)/100);filter:drop-shadow(0 0 7px rgba(230,0,18,.95));overflow:visible}
+.gi-fill{position:relative;width:100%;height:100%;background:linear-gradient(90deg,#8a0010,#e60012 55%,#ff7a2a);overflow:hidden}
+.gi-fill::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:gi-shine 1.1s linear infinite}
+.gi-tip{left:calc(2px + (100% - 4px)*var(--p)/100);width:3px;top:-5px;bottom:-5px;margin-left:-3px;background:#fff;box-shadow:0 0 12px 3px #ff3b3b;opacity:calc(var(--p)/100*4)}
+.gi[data-ready="true"] .gi-fillwrap{filter:drop-shadow(0 0 16px #fff)}
+.gi[data-ready="true"] .gi-fill{background:linear-gradient(90deg,#e60012,#ff7a2a,#fff)}
+.gi[data-ready="true"] .gi-status{color:#fff;animation:gi-blink .35s ease-in-out 2}
+.gi[data-ready="true"] .gi-tip{opacity:0}
+
+@keyframes gi-slam{
+  0%{opacity:0;transform:translate(-80%,-50%) scale(1.35);filter:blur(22px) brightness(3)}
+  55%{opacity:1;filter:blur(1px) brightness(1.5) drop-shadow(-10px 0 0 rgba(0,220,255,.7)) drop-shadow(10px 0 0 rgba(255,0,0,.7))}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(1);filter:none}}
+@keyframes gi-glow{0%,100%{filter:drop-shadow(0 0 18px rgba(230,0,18,.45))}50%{filter:drop-shadow(0 0 42px rgba(255,40,40,.85))}}
+@keyframes gi-streak{0%{opacity:0;transform:translateX(-30vw)}10%{opacity:.8}100%{opacity:0;transform:translateX(130vw)}}
+@keyframes gi-breathe{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes gi-bars{to{transform:scaleY(1)}}
+@keyframes gi-flash{0%{opacity:.85}100%{opacity:0}}
+@keyframes gi-flash2{0%{opacity:.7}100%{opacity:0}}
+@keyframes gi-shine{from{transform:translateX(-120%)}to{transform:translateX(420%)}}
+@keyframes gi-blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){
+  .gi-streaks,.gi-fill::after{display:none}
+  .gi-od,.gi-tint,.gi[data-ready="true"] .gi-status{animation:none}
+  .gi[data-phase="video"] .gi-flash,.gi[data-ready="true"] .gi-flash{animation:none}
+}
